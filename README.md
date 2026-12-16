@@ -4,6 +4,10 @@ Four small CLI helpers for a Linux desktop. Installable with
 [kiwi-updater](https://github.com/derlocke-ng/kiwi-updater) — or standalone
 with `./install.sh install`, which puts them in `~/.local/bin`.
 
+> [!NOTE]
+> Made with the help of AI (Anthropic's Claude, GitHub Copilot) and tested before every release.
+> Mistakes can still happen: please [tell us](https://github.com/derlocke-ng/kiwi-cli-tools-desktop/issues).
+
 ## pweb
 
 Serve the **current directory** over HTTPS on a random free port — for
