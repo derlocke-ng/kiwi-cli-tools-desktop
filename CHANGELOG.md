@@ -2,6 +2,10 @@
 
 Releases before 1.2.2 are described by their commits.
 
+## 1.2.3 — unreleased
+
+- **Pictures** in Kiwi Apps, on the app's page.
+
 ## 1.2.2 — 2026-12-22
 
 - **pweb** answers several clients at once. One that connected and said
