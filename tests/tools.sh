@@ -26,6 +26,7 @@ check "the key is private" test "$(stat -c %a "$XDG_DATA_HOME/pweb/key.pem")" = 
 kill "$pid"; wait "$pid" 2>/dev/null
 openssl req -x509 -newkey rsa:2048 -keyout "$XDG_DATA_HOME/pweb/key.pem" -out "$XDG_DATA_HOME/pweb/cert.pem" \
     -days 1 -nodes -subj /CN=localhost 2>/dev/null
+sleep 2      # one day is exactly the limit, so be a little below it
 old="$(sha256sum < "$XDG_DATA_HOME/pweb/cert.pem")"; serve
 check "an expired certificate is made again" test "$(sha256sum < "$XDG_DATA_HOME/pweb/cert.pem")" != "$old"
 kill "$pid"; wait "$pid" 2>/dev/null; pid=""
