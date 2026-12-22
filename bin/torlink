@@ -44,7 +44,7 @@ command -v podman >/dev/null || die "podman is required"
 
 valid() { [[ $1 =~ ^[a-z0-9_-]+$ ]] || die "'$1': use only a-z 0-9 _ -"; }
 
-mkdir -p -m 700 "$D" "$D/hs" "$D/auth" "$D/tor"
+( umask 077; mkdir -p "$D" "$D/hs" "$D/auth" "$D/tor" )
 touch "$D/services" "$D/peers" "$D/forwards"
 [[ -d $D/grants ]] || mkdir -m 700 "$D/grants"
 
@@ -58,8 +58,8 @@ peer_port()  { # PEER SERVICE -> the port SERVICE has on PEER
         awk -F= -v s="$2" '$1==s {print $2; exit}'
 }
 drop_line() { # FILE FIELD1 [FIELD2] — delete matching lines
-    awk -v a="$2" -v b="${3:-}" '!($1==a && (b=="" || $2==b))' "$1" > "$1.new"
-    mv "$1.new" "$1"
+    awk -v a="$2" -v b="${3:-}" '!($1==a && (b=="" || $2==b))' "$1" > "$1.new" &&
+        mv "$1.new" "$1"
 }
 
 # --- container --------------------------------------------------------------
@@ -81,12 +81,12 @@ write_conf() { # torrc and the container's start script, from the state files
         echo "SocksPort 127.0.0.1:$SOCKS"
         echo "ClientOnionAuthDir /data/auth"
         echo "Log notice stdout"
-        local g peer name port
+        local g peer port
         for g in "$D"/grants/*; do
             [[ -f $g ]] || continue
             peer="${g##*/}"
             echo "HiddenServiceDir /data/hs/$peer"
-            while read -r name port; do
+            while read -r _ port; do
                 echo "HiddenServicePort $port 127.0.0.1:$port"
             done < "$g"
         done
@@ -220,7 +220,8 @@ cmd_invite() {
 
 cmd_revoke() {
     [[ $# -eq 1 ]] || die "usage: torlink revoke PEER"
-    [[ -e $D/grants/$1 ]] || die "no invite for '$1'"
+    valid "$1"      # a path below: "revoke ../auth" deleted every key saved there
+    [[ -f $D/grants/$1 ]] || die "no invite for '$1'"
     rm -rf "$D/grants/$1" "${D:?}/hs/$1"
     reload
     echo "revoked $1 — that onion address is gone for good"
@@ -244,6 +245,7 @@ cmd_accept() {
 
 cmd_forget() {
     [[ $# -eq 1 ]] || die "usage: torlink forget PEER"
+    valid "$1"
     [[ -n $(peer_onion "$1") ]] || die "no peer '$1'"
     local s l
     while read -r _ s l; do cmd_disconnect "$1" "$s"; done < <(awk -v p="$1" '$1==p' "$D/forwards")

@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: shellcheck
+        run: shellcheck -S warning bin/select-server bin/tethering bin/torlink install.sh tests/*.sh
+      - name: release gate — version and executable scripts
+        run: bash tests/check-version.sh
+      - name: pweb and torlink in a throwaway home
+        run: bash tests/tools.sh
