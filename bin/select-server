@@ -73,5 +73,5 @@ done < <(sort -u <<< "$entries")
 PS3="connect to: "
 select _ in "${labels[@]}"; do
     [[ ${REPLY:-} =~ ^[0-9]+$ ]] && (( REPLY >= 1 && REPLY <= ${#hosts[@]} )) &&
-        exec ssh "${hosts[REPLY-1]}"
+        exec ssh -- "${hosts[REPLY-1]}"
 done

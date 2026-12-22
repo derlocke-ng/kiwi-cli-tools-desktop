@@ -25,17 +25,40 @@ def self_signed_cert():
                                     os.path.expanduser("~/.local/share")), "pweb")
     os.makedirs(d, exist_ok=True)
     cert, key = os.path.join(d, "cert.pem"), os.path.join(d, "key.pem")
-    if not (os.path.exists(cert) and os.path.exists(key)):
+    fresh = os.path.exists(cert) and os.path.exists(key)
+    if fresh and shutil.which("openssl"):
+        # a year goes by: an expired one gives an error, not the usual warning
+        fresh = subprocess.run(["openssl", "x509", "-checkend", "86400", "-noout", "-in", cert],
+                               capture_output=True).returncode == 0
+    if not fresh:
         if not shutil.which("openssl"):
             sys.exit("pweb: openssl is required to create the certificate")
         # subprocess with list args, not os.system with an f-string: a HOME
         # with a space broke the command, and the key was left world-readable
+        # the umask before, not chmod after: the key was readable meanwhile
+        os.umask(0o077)
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:4096",
                         "-keyout", key, "-out", cert, "-days", "365",
                         "-nodes", "-subj", "/CN=localhost"],
                        check=True, stderr=subprocess.DEVNULL)
         os.chmod(key, 0o600)
     return cert, key
+
+
+class Server(http.server.ThreadingHTTPServer):
+    """TLS per connection, in its own thread: with the handshake in accept(),
+    one client that connects and says nothing stopped the server for all."""
+    ctx = None
+
+    def finish_request(self, request, client_address):
+        request.settimeout(30)
+        with self.ctx.wrap_socket(request, server_side=True) as tls:
+            super().finish_request(tls, client_address)
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if not isinstance(exc, (ssl.SSLError, OSError)):
+            super().handle_error(request, client_address)
 
 
 def main():
@@ -48,11 +71,10 @@ def main():
     print(f"on https://{host}:{port}  (also https://localhost:{port})", flush=True)
     print("self-signed certificate — the browser warns once. Ctrl+C stops it.",
           flush=True)
-    httpd = http.server.HTTPServer(("0.0.0.0", port),
-                                   http.server.SimpleHTTPRequestHandler)
+    httpd = Server(("0.0.0.0", port), http.server.SimpleHTTPRequestHandler)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(certfile=cert, keyfile=key)
-    httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+    httpd.ctx = ctx
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
