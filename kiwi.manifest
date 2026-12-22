@@ -1,7 +1,7 @@
 # kiwi.manifest — see https://github.com/derlocke-ng/kiwi-updater
 NAME=kiwi-cli-tools-desktop
 DESCRIPTION=Small desktop CLI helpers — share a directory over HTTPS, pick an SSH host from your config, fix tethering TTL, reach TCP services over Tor
-VERSION=1.2.2
+VERSION=1.2.3
 AUTHOR=derlocke-ng
 HOMEPAGE=https://github.com/derlocke-ng/kiwi-cli-tools-desktop
 LICENSE=GPL-3.0-or-later
@@ -12,6 +12,7 @@ TAGS=https share ssh tethering ttl terminal tor onion vpn podman
 # the app's own icon, shown by the kiwi GUI — from kiwi-icons
 # (svg/classic/kiwi-cli-tools-desktop.svg)
 ICON=data/kiwi-cli-tools-desktop.svg
+SCREENSHOTS=docs/images/cli-select-server.png docs/images/cli-pweb.png
 
 SCOPES=user
 
