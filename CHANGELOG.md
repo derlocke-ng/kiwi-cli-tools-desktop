@@ -2,7 +2,7 @@
 
 Releases before 1.2.2 are described by their commits.
 
-## 1.2.2 — unreleased
+## 1.2.2 — 2026-12-22
 
 - **pweb** answers several clients at once. One that connected and said
   nothing stopped it for everybody. The certificate is made again when it has
