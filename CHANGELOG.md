@@ -2,7 +2,7 @@
 
 Releases before 1.2.2 are described by their commits.
 
-## 1.2.3 — unreleased
+## 1.2.3 — 2026-12-22
 
 - **Pictures** in Kiwi Apps, on the app's page.
 
