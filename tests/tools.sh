@@ -9,8 +9,8 @@ check() { if "${@:2}"; then echo "ok   $1"; else echo "BUG  $1"; fails=$((fails+
 export HOME="$H/home" XDG_DATA_HOME="$H/data"; mkdir -p "$HOME" "$H/share" "$H/bin"
 
 echo hello > "$H/share/f"
-serve() { ( cd "$H/share" && exec python3 "$OLDPWD/bin/pweb" ) > "$H/log" 2>&1 & pid=$!
-          for _ in {1..100}; do port="$(sed -n 's/.*localhost:\([0-9]*\).*/\1/p' "$H/log")"; [[ -n $port ]] && break; sleep 0.1; done; sleep 0.3; }
+serve() { rm -f "$H/log"; port=""; ( cd "$H/share" && exec python3 "$OLDPWD/bin/pweb" ) > "$H/log" 2>&1 & pid=$!
+          for _ in {1..300}; do port="$(sed -n 's/.*localhost:\([0-9]*\).*/\1/p' "$H/log" 2>/dev/null)"; [[ -n $port ]] && break; sleep 0.1; done; sleep 0.3; }
 get() { python3 - "$port" <<'PY'
 import ssl, sys, urllib.request
 c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE
